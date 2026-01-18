@@ -1,0 +1,5 @@
+venv
+*.pyc
+requirements.in
+__pycache__
+instance/*.db

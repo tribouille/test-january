@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #333;
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .input-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .result-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-card h3 {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .result-details {
+            font-size: 12px;
+            color: #999;
+            line-height: 1.6;
+        }
+
+        .transformed-text {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .transformed-text h3 {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .text-output {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #667eea;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #333;
+            word-wrap: break-word;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .stats-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stats-section h3 {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .stats-list {
+            list-style: none;
+        }
+
+        .stats-list li {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+
+        .stats-list li:last-child {
+            border-bottom: none;
+        }
+
+        .stats-list .label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .stats-list .value {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .error-message {
+            background: #fadbd8;
+            color: #e74c3c;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            border-left: 4px solid #e74c3c;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            padding: 20px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Text Analyzer</h1>
+        <button class="logout-btn" onclick="logout()">Déconnexion</button>
+    </div>
+
+    <div class="container">
+        <div class="input-section">
+            <form id="analyzeForm">
+                <div class="form-group">
+                    <label for="textInput">Texte à analyser</label>
+                    <textarea 
+                        id="textInput" 
+                        name="text" 
+                        required 
+                        placeholder="Collez votre texte ici..."
+                    ></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" id="submitBtn">Analyser</button>
+                    <button type="button" id="statsBtn">Charger les stats</button>
+                    <button type="reset">Effacer</button>
+                </div>
+            </form>
+
+            <div class="error-message" id="errorMessage"></div>
+            <div class="loading" id="loading">Analyse en cours...</div>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <div class="transformed-text">
+                <h3>Texte transformé</h3>
+                <div class="text-output" id="transformedText"></div>
+            </div>
+
+            <div class="results-grid">
+                <div class="result-card">
+                    <h3>Caractères modifiés</h3>
+                    <div class="result-value" id="modifiedChars">0</div>
+                    <div class="result-details">(accents supprimés)</div>
+                </div>
+
+                <div class="result-card">
+                    <h3>Mots supprimés</h3>
+                    <div class="result-value" id="removedWords">0</div>
+                    <div class="result-details">(du dictionnaire)</div>
+                </div>
+            </div>
+
+            <div class="stats-section">
+                <h3>Statistiques globales</h3>
+                <ul class="stats-list" id="globalStats"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Vérifier que l'utilisateur est connecté
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/';
+        }
+
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        checkAuth();
+
+        // Endpoint 1: Analyser le texte
+        document.getElementById('analyzeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const text = document.getElementById('textInput').value;
+            const errorDiv = document.getElementById('errorMessage');
+            const loading = document.getElementById('loading');
+            const submitBtn = document.getElementById('submitBtn');
+            const resultsSection = document.getElementById('resultsSection');
+
+            errorDiv.classList.remove('show');
+            loading.classList.add('show');
+            submitBtn.disabled = true;
+            resultsSection.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + getToken()
+                    },
+                    body: JSON.stringify({ text })
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        window.location.href = '/';
+                        return;
+                    }
+                    throw new Error('Erreur lors de l\'analyse');
+                }
+
+                const data = await response.json();
+
+                // Afficher les résultats de l'analyse
+                document.getElementById('transformedText').textContent = data.transformed_text;
+                document.getElementById('modifiedChars').textContent = data.stats.modified_chars;
+                document.getElementById('removedWords').textContent = data.stats.removed_words;
+
+                resultsSection.classList.add('show');
+            } catch (error) {
+                errorDiv.textContent = error.message || 'Erreur serveur';
+                errorDiv.classList.add('show');
+            } finally {
+                loading.classList.remove('show');
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Endpoint 2: Charger les stats globales
+        document.getElementById('statsBtn').addEventListener('click', async () => {
+            const errorDiv = document.getElementById('errorMessage');
+            const loading = document.getElementById('loading');
+            const statsBtn = document.getElementById('statsBtn');
+
+            errorDiv.classList.remove('show');
+            loading.classList.add('show');
+            statsBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/stats', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        window.location.href = '/';
+                        return;
+                    }
+                    throw new Error('Erreur lors de la récupération des stats');
+                }
+
+                const data = await response.json();
+
+                // Afficher les stats globales
+                const globalStats = document.getElementById('globalStats');
+                globalStats.innerHTML = `
+                    <li>
+                        <span class="label">Total analyses</span>
+                        <span class="value">${data.total_analyses}</span>
+                    </li>
+                    <li>
+                        <span class="label">Caractères modifiés (total)</span>
+                        <span class="value">${data.total_modified_chars}</span>
+                    </li>
+                    <li>
+                        <span class="label">Mots supprimés (total)</span>
+                        <span class="value">${data.total_removed_words}</span>
+                    </li>
+                `;
+
+                // Afficher la section stats
+                const resultsSection = document.getElementById('resultsSection');
+                resultsSection.classList.add('show');
+            } catch (error) {
+                errorDiv.textContent = error.message || 'Erreur serveur';
+                errorDiv.classList.add('show');
+            } finally {
+                loading.classList.remove('show');
+                statsBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
